@@ -148,6 +148,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import android.bluetooth.TctExtIBluetooth;
 
 public class AdapterService extends Service {
     private static final String TAG = "BluetoothAdapterService";
@@ -554,6 +555,8 @@ public class AdapterService extends Service {
         }
     }
 
+    static TctExtIBluetoothService mTctExtIBluetooth;
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -585,6 +588,7 @@ public class AdapterService extends Service {
         mNativeAvailable = true;
         mCallbacks = new RemoteCallbackList<IBluetoothCallback>();
         mAppOps = getSystemService(AppOpsManager.class);
+        mTctExtIBluetooth = new TctExtIBluetoothService(this);
         //Load the name and address
         getAdapterPropertyNative(AbstractionLayer.BT_PROPERTY_BDADDR);
         getAdapterPropertyNative(AbstractionLayer.BT_PROPERTY_BDNAME);
@@ -2368,6 +2372,11 @@ public class AdapterService extends Service {
             service.onBrEdrDown();
         }
 
+        @Override
+        public TctExtIBluetooth getTctExtIBluetoothInterface() throws RemoteException {
+            return mTctExtIBluetooth;
+        }
+
         public int setSocketOpt(int type, int channel, int optionName, byte [] optionVal,
                                                     int optionLen) {
             if (!Utils.checkCaller()) {
@@ -2424,6 +2433,36 @@ public class AdapterService extends Service {
     }
 
     ;
+
+    private static class TctExtIBluetoothService extends TctExtIBluetooth.Stub {
+        private AdapterService mService;
+
+        public TctExtIBluetoothService(AdapterService svc) {
+            mService = svc;
+        }
+
+        public AdapterService getService() {
+            if (mService  != null && mService.isAvailable()) {
+                return mService;
+            }
+            return null;
+        }
+ 
+       public int tct_setBtTestMode(int mode) {
+            AdapterService service = getService();
+            if (service == null) return -1;
+            return service.setTestModeNative(mode);
+        }
+       
+        public int tct_sendDutMode(int power) {
+            AdapterService service = getService();
+            if (service == null)
+            {
+               return -1;
+            }
+            return service.sendDutModeNative(power);
+        }
+    };
 
     // ----API Methods--------
 
@@ -4368,6 +4407,10 @@ public class AdapterService extends Service {
     private native void interopDatabaseAddNative(int feature, byte[] address, int length);
 
     private native byte[] obfuscateAddressNative(byte[] address);
+
+    private native int sendDutModeNative(int power);
+
+    private native int setTestModeNative(int mode);
 
     // Returns if this is a mock object. This is currently used in testing so that we may not call
     // System.exit() while finalizing the object. Otherwise GC of mock objects unfortunately ends up
