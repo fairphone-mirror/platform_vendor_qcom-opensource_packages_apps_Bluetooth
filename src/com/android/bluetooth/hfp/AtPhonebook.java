@@ -141,9 +141,7 @@ public class AtPhonebook {
         try {
             Bundle queryArgs = new Bundle();
             queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SELECTION,
-                    Calls.TYPE + " = " + Calls.OUTGOING_TYPE + " OR " + Calls.TYPE +
-                    " = " + OUTGOING_IMS_TYPE + " OR " + Calls.TYPE + " = " +
-                    OUTGOING_WIFI_TYPE);
+                    Calls.TYPE + "=" + Calls.OUTGOING_TYPE);
             queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, Calls.DEFAULT_SORT_ORDER);
             queryArgs.putInt(ContentResolver.QUERY_ARG_LIMIT, 1);
 
@@ -458,11 +456,10 @@ public class AtPhonebook {
             try {
                 Bundle queryArgs = new Bundle();
                 queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, where);
-                queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER,
-                                       Calls.DEFAULT_SORT_ORDER);
+                queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SORT_ORDER, Calls.DEFAULT_SORT_ORDER);
                 queryArgs.putInt(ContentResolver.QUERY_ARG_LIMIT, MAX_PHONEBOOK_SIZE);
                 pbr.cursor = mContentResolver.query(Calls.CONTENT_URI, CALLS_PROJECTION,
-                                   queryArgs, null);
+                        queryArgs, null);
                 if (pbr.cursor == null) {
                     return false;
                 }
@@ -505,13 +502,13 @@ public class AtPhonebook {
                            " pbr.typeColumn: " + pbr.typeColumn +
                            " pbr.nameColumn: " + pbr.nameColumn);
             } else {
+                Bundle queryArgs = new Bundle();
+                queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, where);
+                queryArgs.putInt(ContentResolver.QUERY_ARG_LIMIT, MAX_PHONEBOOK_SIZE);
                 final Uri phoneContentUri = DevicePolicyUtils.getEnterprisePhoneUri(mContext);
                 try {
-                    Bundle queryArgs = new Bundle();
-                    queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, where);
-                    queryArgs.putInt(ContentResolver.QUERY_ARG_LIMIT, MAX_PHONEBOOK_SIZE);
                     pbr.cursor = mContentResolver.query(phoneContentUri, PHONES_PROJECTION,
-                                   queryArgs, null);
+                            queryArgs, null);
                     Log.i(TAG, "queryPhonebook where " + where + " uri :" + phoneContentUri);
                     if (pbr.cursor == null) {
                         Log.i(TAG, "querying phone contacts on memory returned null.");
