@@ -441,7 +441,8 @@ class ActiveDeviceManager {
         filter.addAction(BluetoothHearingAid.ACTION_ACTIVE_DEVICE_CHANGED);
         mAdapterService.registerReceiver(mReceiver, filter);
 
-        mAudioManager.registerAudioDeviceCallback(mAudioManagerAudioDeviceCallback, mHandler);
+        //Modify by zhang jie, for FP4S-195, Audio sound won't switch to BT headset after unpluging wired headset.
+        //mAudioManager.registerAudioDeviceCallback(mAudioManagerAudioDeviceCallback, mHandler);
     }
 
     void cleanup() {
