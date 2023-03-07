@@ -253,6 +253,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
+import android.bluetooth.TctExtIBluetooth;
 
 public class AdapterService extends Service {
     private static final String TAG = "BluetoothAdapterService";
@@ -686,6 +687,8 @@ public class AdapterService extends Service {
         }
     }
 
+    static TctExtIBluetoothService mTctExtIBluetooth;
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -712,6 +715,7 @@ public class AdapterService extends Service {
         mNativeAvailable = true;
         mCallbacks = new RemoteCallbackList<IBluetoothCallback>();
         mAppOps = getSystemService(AppOpsManager.class);
+        mTctExtIBluetooth = new TctExtIBluetoothService(this);
         //Load the name and address
         getAdapterPropertyNative(AbstractionLayer.BT_PROPERTY_BDADDR);
         getAdapterPropertyNative(AbstractionLayer.BT_PROPERTY_BDNAME);
@@ -4101,6 +4105,11 @@ public class AdapterService extends Service {
         }
 
         @Override
+        public TctExtIBluetooth getTctExtIBluetoothInterface() throws RemoteException {
+            return mTctExtIBluetooth;
+        }
+
+        @Override
         public int setSocketOpt(int type, int channel, int optionName, byte [] optionVal,
                 int optionLen) {
             AdapterService service = getService();
@@ -4224,6 +4233,36 @@ public class AdapterService extends Service {
     public boolean isEnabled() {
         return mAdapterProperties.getState() == BluetoothAdapter.STATE_ON;
     }
+
+    private static class TctExtIBluetoothService extends TctExtIBluetooth.Stub {
+        private AdapterService mService;
+
+        public TctExtIBluetoothService(AdapterService svc) {
+            mService = svc;
+        }
+
+        public AdapterService getService() {
+            if (mService  != null && mService.isAvailable()) {
+                return mService;
+            }
+            return null;
+        }
+ 
+       public int tct_setBtTestMode(int mode) {
+            AdapterService service = getService();
+            if (service == null) return -1;
+            return service.setTestModeNative(mode);
+        }
+       
+        public int tct_sendDutMode(int power) {
+            AdapterService service = getService();
+            if (service == null)
+            {
+               return -1;
+            }
+            return service.sendDutModeNative(power);
+        }
+    };
 
      // ----API Methods--------
 
@@ -6676,6 +6715,10 @@ public class AdapterService extends Service {
     private native void interopDatabaseAddNative(int feature, byte[] address, int length);
 
     private native byte[] obfuscateAddressNative(byte[] address);
+
+    private native int sendDutModeNative(int power);
+
+    private native int setTestModeNative(int mode);
 
     native boolean setBufferLengthMillisNative(int codec, int value);
 

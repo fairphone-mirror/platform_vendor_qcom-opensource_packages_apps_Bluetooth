@@ -61,6 +61,7 @@ namespace android {
 #define TRANSPORT_AUTO 0
 #define TRANSPORT_BREDR 1
 #define TRANSPORT_LE 2
+#define HCI_TX_OPCODE 0xFC04
 
 const jint INVALID_FD = -1;
 
@@ -1724,6 +1725,22 @@ static int getMetricIdNative(JNIEnv* env, jobject obj, jbyteArray address) {
   return sBluetoothInterface->get_metric_id(addr_obj);
 }
 
+static jint sendDutModeNative(JNIEnv *env, jobject object, jint power)
+{
+    ALOGE("%s   power = %d",__FUNCTION__, power);
+    if (!sBluetoothInterface) return -1;
+    ALOGE("sendDutModeNative begin test!");
+    uint8_t tx_max[9] = {0x05, 0x00, 0x09, 0x05, 0x20, 0x00, 0x00, 0x00, 0x00};
+    return sBluetoothInterface->dut_mode_send(HCI_TX_OPCODE, tx_max, 9);
+}
+
+static jint setTestModeNative(JNIEnv *env, jobject object, jint mode)
+{
+    ALOGE("%s   mode = %d",__FUNCTION__, mode);
+    if (!sBluetoothInterface) return -1;
+    return sBluetoothInterface->dut_mode_configure(mode);
+}
+
 static JNINativeMethod sMethods[] = {
     /* name, signature, funcPtr */
     {"classInitNative", "()V", (void*)classInitNative},
@@ -1756,6 +1773,8 @@ static JNINativeMethod sMethods[] = {
     {"dumpMetricsNative", "()[B", (void*)dumpMetricsNative},
     {"factoryResetNative", "()Z", (void*)factoryResetNative},
     {"interopDatabaseClearNative", "()V", (void*)interopDatabaseClearNative},
+    {"sendDutModeNative", "(I)I", (void *)sendDutModeNative},
+    {"setTestModeNative", "(I)I", (void *)setTestModeNative},
     {"interopDatabaseAddNative", "(I[BI)V", (void*)interopDatabaseAddNative},
     {"obfuscateAddressNative", "([B)[B", (void*)obfuscateAddressNative},
     {"setBufferLengthMillisNative", "(II)Z", (void*)setBufferLengthMillisNative},
