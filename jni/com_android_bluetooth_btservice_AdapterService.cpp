@@ -1729,14 +1729,14 @@ static jint sendDutModeNative(JNIEnv *env, jobject object, jint power)
     if (!sBluetoothInterface) return -1;
     ALOGE("sendDutModeNative begin test!");
     uint8_t tx_max[9] = {0x05, 0x00, 0x09, 0x05, 0x20, 0x00, 0x00, 0x00, 0x00};
-    return sBluetoothInterface->dut_mode_send(HCI_TX_OPCODE, tx_max, 9);
+    return -1;//sBluetoothInterface->dut_mode_send(HCI_TX_OPCODE, tx_max, 9);
 }
 
 static jint setTestModeNative(JNIEnv *env, jobject object, jint mode)
 {
     ALOGE("%s   mode = %d",__FUNCTION__, mode);
     if (!sBluetoothInterface) return -1;
-    return sBluetoothInterface->dut_mode_configure(mode);
+    return -1;//sBluetoothInterface->dut_mode_configure(mode);
 }
 
 static JNINativeMethod sMethods[] = {
